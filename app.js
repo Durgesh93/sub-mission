@@ -570,7 +570,7 @@ function lightHatch() {
   });
   if (mapDoor) mapDoor.classList.add("unlocked");
   tell("The hatch lights up and the wheel comes free. Four digits - " +
-       "scroll down and turn it.");
+       "scroll down, turn it, and get inside.");
 }
 
 /* ================================================ WHAT THE BOARD SAYS
@@ -674,7 +674,7 @@ $("#wheel").addEventListener("click", () => {
   const tried = digits.join("");
   if (tried === SECRET) {
     document.body.classList.add("escaped");
-    v.textContent = "The wheel turns. Light, air, the surface. You are out!";
+    v.textContent = "The wheel turns. The hatch swings open. You are in!";
     v.className = "verdict good";
     stopClock();
     finished(tried);
