@@ -769,10 +769,39 @@ body:not([data-ch="2"]) .bigbox { display: none; }
   font-size: 14px;
   line-height: 1.45;
 }
-.unplug[hidden] { display: none; }
+/* Quiet while nothing is held - it is a tool sitting ready, not a
+   warning. It goes amber only when this page really is the problem. */
+.unplug {
+  border-color: #2f4257;
+  border-left-color: #43607e;
+  background: rgba(67, 96, 126, .10);
+  color: var(--muted);
+}
+.unplug.held {
+  border-color: #8a6d2f;
+  border-left-color: var(--warn, #e0a33a);
+  background: rgba(224, 163, 58, .09);
+  color: inherit;
+}
 .unplug .letgo {
   display: block;
   margin-top: 8px;
   font-size: 14px;
   padding: 7px 14px;
+}
+
+
+/* The same job as the card in the column, in the one place that never
+   scrolls away. Quiet until the page really is holding a board. */
+.topletgo {
+  margin-left: 8px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.topletgo[hidden] { display: none; }
+.topletgo.held {
+  border-color: var(--warn, #e0a33a);
+  color: #ffd99a;
+  background: rgba(224, 163, 58, .14);
 }

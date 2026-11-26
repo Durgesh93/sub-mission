@@ -189,6 +189,7 @@ function goto(n) {
   paintRail();
   CHAPTER[n]();
   document.body.dataset.ch = n;
+  showUnplug();   // the header button only exists from chapter 3
 }
 
 $$(".rail button").forEach(b => b.addEventListener("click", () => goto(+b.dataset.ch)));
@@ -833,7 +834,28 @@ const board = makeBoard({ onLine: handle, onState: state, onProgress: showProgre
    true, with the click that fixes it, and nothing is said when this
    page is holding nothing. */
 function showUnplug() {
-  $$(".unplug").forEach(p => { p.hidden = !board.connected; });
+  const held = board.connected;
+
+  /* The header copy is for chapters 3 and 4 only. In 1 and 2 the game
+     is played THROUGH the cable, and a button that drops it there
+     would be a button that breaks the chapter you are in. */
+  const top = $("#topletgo");
+  if (top) {
+    top.hidden = chapter < 3;
+    top.classList.toggle("held", held);
+  }
+
+  $$(".unplug").forEach(p => {
+    p.classList.toggle("held", held);
+    const say = p.querySelector(".unplugsay");
+    if (!say) return;
+    say.innerHTML = held
+      ? "<b>This page is holding your micro:bit</b>, so MakeCode will not " +
+        "see it in its list. Press the button, then make your program."
+      : "A micro:bit can only talk to one page at a time. If MakeCode " +
+        "cannot find yours, this page is still holding it &mdash; press " +
+        "the button, then try MakeCode again.";
+  });
 }
 
 $$(".letgo").forEach(b => b.addEventListener("click", async () => {
@@ -841,14 +863,26 @@ $$(".letgo").forEach(b => b.addEventListener("click", async () => {
   b.disabled = true;
   b.textContent = "Letting go\u2026";
   try {
-    await board.disconnect();      // this calls state(false), which hides the line
-    tell("Let go. MakeCode can see your micro:bit now. Make your program, " +
-         "put it on the board, then come back and type the number in.");
+    /* Pressing this with nothing connected is not a mistake and must
+       not look like one: a child who cannot tell whether the page has
+       their board will press it to find out, and that is exactly the
+       right thing to do. */
+    const washeld = board.connected;
+    await board.disconnect();      // this calls state(false) -> showUnplug()
+    tell(washeld
+      ? "Let go. MakeCode can see your micro:bit now. Make your program, " +
+        "put it on the board, then come back and type the number in."
+      : "This page was not holding your micro:bit, so MakeCode should " +
+        "already see it. Check the cable is in at both ends.");
   } finally {
     b.textContent = was;
     b.disabled = false;
   }
 }));
+
+/* The wording depends on whether a board is held, and at load time
+   nothing has told us yet. */
+showUnplug();
 
 /* SENDING A PROGRAM: ONE BUTTON, THE WHOLE JOB. If no board is
    connected the button connects one first - the browser only opens its

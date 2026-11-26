@@ -24,6 +24,9 @@
 
   <div class="plug">
     <span class="state off sstate">no micro:bit</span>
+    <button class="plain letgo topletgo" id="topletgo" hidden
+            title="MakeCode cannot see a micro:bit while this page is holding it">
+      Let go of my micro:bit</button>
   </div>
   <div class="barbox"><div class="bar" id="bar"></div></div>
 </header>
@@ -161,10 +164,10 @@
       <p>Two micro:bits can only hear each other when they are both on the
          <b>same group</b>. The ship is calling on <b>group 7</b>.</p>
 
-      <p class="unplug" hidden>
-        <b>This page is holding your micro:bit</b>, so MakeCode will not see
-        it in its list. Let go of it first, make your program, then come back
-        here and type the number in.
+      <p class="unplug">
+        <span class="unplugsay">A micro:bit can only talk to one page at a
+        time. If MakeCode cannot find yours, this page is still holding it
+        &mdash; press the button, then try MakeCode again.</span>
         <button class="go letgo">Let go of my micro:bit</button>
       </p>
 
@@ -205,10 +208,10 @@
          <b>(2, 0)</b> means 2 across and 0 down.</p>
       <p class="pairs" id="pairs"></p>
 
-      <p class="unplug" hidden>
-        <b>This page is holding your micro:bit</b>, so MakeCode will not see
-        it in its list. Let go of it first, make your program, then come back
-        here and type the number in.
+      <p class="unplug">
+        <span class="unplugsay">A micro:bit can only talk to one page at a
+        time. If MakeCode cannot find yours, this page is still holding it
+        &mdash; press the button, then try MakeCode again.</span>
         <button class="go letgo">Let go of my micro:bit</button>
       </p>
 
