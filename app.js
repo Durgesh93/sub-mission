@@ -784,13 +784,26 @@ addEventListener("keyup", e => {
 
 function handle(line) {
   if (!line) return;
-  /* The board saying what is on its own screen. The page does not
-     draw it any more - the child is holding it - but a number is still
-     news, because a chapter may be waiting for one. */
+  /* The board saying what is on its own screen. The page stopped
+     DRAWING these when the child started holding the board - but it
+     went on printing the raw line, so the strip under the scene filled
+     up with "P .###.#...#..##........#.." and "T NOT ME". That is the
+     wire protocol, not English, and a teacher reading it concludes
+     the thing is broken. Say it in words instead. */
   const screen = /^([PTN])\s+(.+)$/.exec(line);
   if (screen) {
-    says(line);
-    if (screen[1] === "N") gotNumber(screen[2]);
+    const what = screen[2].trim();
+    if (screen[1] === "T") {
+      says("Your micro:bit is showing: " + what);
+    } else if (screen[1] === "N") {
+      says("Your micro:bit is showing the number " + what);
+      gotNumber(what);
+    } else {
+      /* P is the 25 lights, row by row. There is nothing useful to
+         read out - the child can see them - but it does prove the
+         program is running, which is worth saying once. */
+      says("Your micro:bit is awake and showing a picture.");
+    }
     return;
   }
   const m = /^([A-Z])\s+([01])$/.exec(line);
