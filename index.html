@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape the Sunken Submarine</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Escape the <span>Sunken Submarine</span></h1>
+
+  <!-- The four digits. Nothing here is ever typed: each one flies up
+       from the chapter that was actually finished. -->
+  <div class="code" aria-label="the four digits">
+    <span class="slot" data-c="1"><b>1</b><i>?</i></span>
+    <span class="slot" data-c="2"><b>2</b><i>?</i></span>
+    <span class="slot" data-c="3"><b>3</b><i>?</i></span>
+    <span class="slot" data-c="4"><b>4</b><i>?</i></span>
+  </div>
+
+  <div class="air"><span id="air">45:00</span><button class="plain" id="start">Start the clock</button></div>
+
+  <div class="plug">
+    <span class="state off sstate">no micro:bit</span>
+  </div>
+  <div class="barbox"><div class="bar" id="bar"></div></div>
+</header>
+
+<!-- The chapter rail. A chapter stays locked until the one before it
+     has paid out, so the story runs in order. -->
+<nav class="rail">
+  <button data-ch="1" class="on"><b>1</b><span>The Captain's Log</span></button>
+  <button data-ch="2"><b>2</b><span>Catch the Fish</span></button>
+  <button data-ch="3"><b>3</b><span>Message from the Surface</span></button>
+  <button data-ch="4"><b>4</b><span>The Pixel Map</span></button>
+</nav>
+
+<main>
+  <!-- ======================================================= THE SCENE -->
+  <section class="panel stagewrap">
+    <div class="stagetop">
+      <p class="tell" id="tell">&nbsp;</p>
+      <span class="tally" id="tally" hidden></span>
+    </div>
+
+    <div class="stage" id="stage">
+      <!-- the fish count, big enough to read from the back of the room -->
+      <div class="bigbox"><span class="biglabel">fish</span><b id="bigcount">0</b></div>
+    </div>
+
+    <!-- what the board is doing, so a child can see the cable working
+         before they start blaming their blocks -->
+    <div class="lamps">
+      <span class="lamp" data-l="U">tilt up</span>
+      <span class="lamp" data-l="L">left</span>
+      <span class="lamp" data-l="D">down</span>
+      <span class="lamp" data-l="R">right</span>
+      <span class="lamp" data-l="A">A</span>
+      <span class="lamp" data-l="B">B</span>
+      <span class="lamp" data-l="G">logo</span>
+      <span class="lamp" data-l="S">shake</span>
+    </div>
+    <div class="says" id="says">plug a micro:bit in to play</div>
+  </section>
+
+  <!-- ====================================================== THE STORY -->
+  <aside class="side">
+
+    <!-- ------------------------------------------------------------ 1 -->
+    <div class="story" data-ch="1">
+      <h2>The Captain's Log</h2>
+      <p class="story-text">You are a diver. Your submarine is stuck on the
+         sea bed, and the door will only open for a <b>4-number code</b>.</p>
+      <p>Outside, in the water, you find the captain's micro:bit. It is still
+         on. It knows the <b>first number</b> &mdash; but it will not say it
+         yet.</p>
+
+      <p class="task"><b>1. Put the captain's program on your micro:bit.</b>
+         Click the green button and wait while it loads.</p>
+      <p><button class="go wide sendbtn" data-send="microbit/Captains Log.v2.hex"
+                 data-name="Captain's Log">Send Captain's Log to my micro:bit</button></p>
+
+      <p class="task"><b>2. Try things on your micro:bit.</b> Press <b>A</b>.
+         Press <b>B</b>. Press <b>A and B together</b>. Each time, read the
+         words on your micro:bit. They are telling you what to do.</p>
+      <p class="hint">A micro:bit can feel more than button presses. What else
+         can it feel?</p>
+      <p class="nocode">No blocks to build in this chapter. Just work out what
+         the captain's micro:bit wants.</p>
+
+      <p class="task"><b>3. Type the number in and save it.</b> When your
+         micro:bit shows a number, that is the first number of the code.</p>
+      <p class="saveline">
+        <input class="digitbox" id="d1" type="text" inputmode="numeric"
+               maxlength="1" autocomplete="off" aria-label="digit 1" placeholder="?">
+        <button class="go" id="savelog">Save as digit 1</button>
+      </p>
+
+      <button class="go nextbtn" data-next="2" hidden>Swim out &rarr;</button>
+    </div>
+
+    <!-- ------------------------------------------------------------ 2 -->
+    <div class="story" data-ch="2">
+      <h2>Catch the Fish</h2>
+      <p class="story-text">You swim out over the sea bed. Fish are hiding
+         behind the rocks and inside the old boxes.</p>
+      <p><b>The number of fish you catch is the second number of the
+         code.</b></p>
+
+      <p class="task"><b>1. Teach yourself to swim.</b> Tilt your micro:bit
+         now. Nothing happens! It does not know what tilting means. You have
+         to tell it.</p>
+      <ul class="plain-list">
+        <li>Put <b>swim left</b> inside <b>on tilt left</b></li>
+        <li>Do the same for right, up and down</li>
+        <li>Put <b>catch the fish</b> inside <b>on button A pressed</b></li>
+      </ul>
+
+      <div id="editor"></div>
+
+      <p class="hint">Click a <b>purple</b> block first. Then click a
+         <b>green</b> one to drop it inside. The <b>&times;</b> takes a block
+         out again.</p>
+
+      <p class="task"><b>2. Send your blocks to your micro:bit.</b></p>
+      <p><button class="go wide sendbtn" data-send="microbit/Diver.v2.hex"
+                 data-name="Diver">Send it to my micro:bit</button></p>
+
+      <p class="task"><b>3. Go fishing.</b> Tilt to swim. Swim into a rock or
+         a box to look behind it. When a fish <b>glows</b>, you are close
+         enough &mdash; press <b>A</b> to catch it.</p>
+      <p class="hint">Look behind everything. Fish hide in the corners too.</p>
+
+      <p class="agree" id="agree">Build the blocks first - you cannot swim yet.</p>
+
+      <div class="counters">
+        <span class="counter"><b id="searched">Nothing searched yet.</b></span>
+      </div>
+
+      <p class="task"><b>4. Type your number in and save it.</b> When you think
+         you have them all, read the <b>big number</b> on the picture.</p>
+      <p class="saveline">
+        <input class="digitbox" id="d2" type="text" inputmode="numeric"
+               maxlength="1" autocomplete="off" aria-label="digit 2" placeholder="?">
+        <button class="go" id="savefish">Save as digit 2</button>
+      </p>
+      <p class="hint">Not sure? Save it anyway and keep going. You can come
+         back later, catch more, and save a new number.</p>
+
+      <button class="go nextbtn" data-next="3" hidden>Look up &rarr;</button>
+    </div>
+
+    <!-- ------------------------------------------------------------ 3 -->
+    <div class="story" data-ch="3">
+      <h2>Message from the Surface</h2>
+      <p class="story-text">You look up. A rescue ship is on the water above
+         you, calling you on the radio again and again with the <b>third
+         number</b>.</p>
+      <p>Two micro:bits can only hear each other when they are both on the
+         <b>same group</b>. The ship is calling on <b>group 7</b>.</p>
+
+      <p class="unplug" hidden>
+        <b>This page is holding your micro:bit</b>, so MakeCode will not see
+        it in its list. Let go of it first, make your program, then come back
+        here and type the number in.
+        <button class="go letgo">Let go of my micro:bit</button>
+      </p>
+
+      <p class="task"><b>Your task.</b> In
+         <a href="https://makecode.microbit.org" target="_blank"
+            rel="noopener">MakeCode</a>, make this program, put it on your
+         micro:bit, and read the number the ship sends you.</p>
+
+      <ul class="plain-list">
+        <li><b>on start</b> &rarr; <b>radio set group 7</b></li>
+        <li><b>on radio received receivedNumber</b> &rarr;
+            <b>show number receivedNumber</b></li>
+      </ul>
+
+      <p class="hint">Nothing showing? Check the group really says <b>7</b>,
+         and that <b>show number</b> has <b>receivedNumber</b> in it, not a
+         <b>0</b>. Only one <b>on radio received</b> &mdash; a second one
+         throws the first away.</p>
+
+      <p class="task"><b>Type the number in.</b></p>
+      <p class="saveline">
+        <input class="digitbox" id="d3" type="text" inputmode="numeric"
+               maxlength="1" autocomplete="off" aria-label="digit 3" placeholder="?">
+        <button class="go" id="savecode">Save as digit 3</button>
+      </p>
+
+      <button class="go nextbtn" data-next="4" hidden>Down to the hatch &rarr;</button>
+    </div>
+
+    <!-- ------------------------------------------------------------ 4 -->
+    <div class="story" data-ch="4">
+      <h2>The Pixel Map</h2>
+      <p class="story-text">You swim down to the hatch. Open it and you can go
+         up to the rescue ship.</p>
+      <p>The hatch has <b>25 lights</b> on it, all switched off. The <b>last
+         number</b> of the code is drawn in those lights. Each pair below is
+         <b>across, then down</b>, and both start at <b>0</b> &mdash; so
+         <b>(2, 0)</b> means 2 across and 0 down.</p>
+      <p class="pairs" id="pairs"></p>
+
+      <p class="unplug" hidden>
+        <b>This page is holding your micro:bit</b>, so MakeCode will not see
+        it in its list. Let go of it first, make your program, then come back
+        here and type the number in.
+        <button class="go letgo">Let go of my micro:bit</button>
+      </p>
+
+      <p class="task"><b>Your task.</b> In
+         <a href="https://makecode.microbit.org" target="_blank"
+            rel="noopener">MakeCode</a>, make this program, put it on your
+         micro:bit, and read the shape it draws.</p>
+
+      <ul class="plain-list">
+        <li>From <b>Basic</b>, put <b>show leds</b> inside <b>on start</b></li>
+        <li><b>show leds</b> has 25 little squares in it &mdash; the same 25
+            lights as your micro:bit</li>
+        <li>Click on the square for every pair in the list</li>
+      </ul>
+
+      <p class="hint">Each pair is <b>across first, then down</b>, and both
+         start at <b>0</b>. <b>(3, 1)</b> means go <b>3</b> squares across
+         the top row, then <b>1</b> row down.</p>
+
+      <p class="task"><b>The shape is a number. Read it off your micro:bit
+         and type it in.</b></p>
+      <p class="saveline">
+        <input class="digitbox" id="d4" type="text" inputmode="numeric"
+               maxlength="1" autocomplete="off" aria-label="digit 4" placeholder="?">
+        <button class="go" id="savemap">Save as digit 4</button>
+      </p>
+    </div>
+  </aside>
+</main>
+
+<!-- ======================================================== THE HATCH -->
+<section class="hatchwrap panel" id="hatchwrap" hidden>
+  <h2>The hatch</h2>
+  <p>Four digits, in order. Turn the wheel.</p>
+  <button class="wheelbtn" id="wheel">Turn the wheel</button>
+  <p class="verdict" id="verdict"></p>
+</section>
+
+<div class="flash" id="flash"></div>
+
+<!-- THE END. Hidden until the wheel turns. A card over a dim backdrop,
+     because the mission ending deserves more than a green line of text
+     at the bottom of a column somebody has scrolled past. -->
+<div class="finwrap" id="finwrap" hidden>
+  <div class="fincard" role="dialog" aria-modal="true" aria-labelledby="fintitle">
+    <p class="finicon">&#9875;</p>
+    <h2 id="fintitle">You are out!</h2>
+    <p class="finline">The wheel turns. Light, air, the surface &mdash;
+       and the rescue ship is right above you.</p>
+    <p class="fincodelabel">The code was</p>
+    <p class="fincode" id="fincode">----</p>
+    <p class="fintime" id="fintime"></p>
+    <button class="go wide" id="finclose">Close</button>
+  </div>
+</div>
+
+<!-- dapjs: WebUSB to the micro:bit's DAPLink chip, so this page can both
+     send a program to the board and listen to it. Kept here rather than
+     on a CDN because a classroom's wifi is the least reliable thing in
+     the room. -->
+<script src="vendor/dap.umd.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

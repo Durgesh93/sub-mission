@@ -1,0 +1,778 @@
+/* ESCAPE THE SUNKEN SUBMARINE.
+   ===========================
+
+   Built big and bright, because it is read across a classroom by
+   nine-year-olds on whatever laptop the school owns, and often thrown
+   up on a projector whose contrast is a guess.
+
+   ALL THE MOTION IN THE MISSION IS IN THIS FILE. The scene painters in
+   scenes.js draw a still picture and hand out class names; everything
+   that swings, rises, spreads or blinks is a keyframe down here. That
+   is not tidiness for its own sake - it means one media query at the
+   bottom can stop the entire page moving for a child who has asked
+   their computer for less motion, without a line of JavaScript knowing
+   anything about it. */
+
+:root {
+  --deep:   #04121f;
+  --deep-2: #07203a;
+  --sea:    #0b3a5e;
+  --sea-2:  #11577f;
+  --sand:   #c9b07e;
+  --panel:  #0e1e30;
+  --line:   #1d3550;
+  --fg:     #e8f2ff;
+  --muted:  #8fb0cc;
+  --go:     #19b36b;
+  --bad:    #ff6b6b;
+  --gold:   #ffc94d;
+  --steel:  #43596f;
+  --f: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0; padding: 0 16px 48px;
+  background: radial-gradient(120% 90% at 50% 0%, var(--deep-2), var(--deep));
+  color: var(--fg); font: 16px/1.5 var(--f);
+  min-height: 100vh;
+}
+
+/* ============================================================== HEADER */
+
+header {
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  max-width: 1360px; margin: 0 auto; padding: 16px 0 12px;
+}
+h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; flex: 1 1 240px; }
+h1 span { color: var(--gold); }
+
+.code { display: flex; gap: 8px; }
+.code .slot {
+  width: 54px; height: 60px; border-radius: 12px;
+  background: var(--panel); border: 2px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: border-color .3s, background .3s;
+}
+.code .slot b { font-size: 10px; color: var(--muted); font-weight: 600; }
+.code .slot i { font-style: normal; font-size: 26px; font-weight: 700; color: var(--muted); }
+.code .slot.got { border-color: var(--go); background: #0d2b22; }
+.code .slot.got i { color: var(--go); }
+
+/* A digit arriving is the reward for a whole chapter, so it gets a
+   moment: it drops in from above and the slot flares. */
+.code .slot.landing { animation: land .9s cubic-bezier(.2,1.4,.4,1); }
+.code .slot.landing i { animation: dropin .55s cubic-bezier(.2,1.6,.4,1); }
+@keyframes land  { 0%,100% { transform: none; } 40% { transform: scale(1.22); box-shadow: 0 0 0 10px rgba(25,179,107,.25); } }
+@keyframes dropin{ 0% { transform: translateY(-34px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+.air { display: flex; align-items: center; gap: 10px; }
+#air { font: 700 24px/1 ui-monospace, Menlo, monospace; color: var(--gold); }
+#air.low { color: var(--bad); animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .45; } }
+
+.plug { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.state { font-size: 12px; padding: 4px 9px; border-radius: 999px; font-weight: 600; }
+.state.off { background: #3a1c22; color: #ff9d9d; }
+.state.on  { background: #0d2b22; color: #6ee7a8; }
+
+button, .dl {
+  font: inherit; font-weight: 600; cursor: pointer; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--fg);
+  padding: 9px 14px; text-decoration: none; display: inline-block;
+}
+button:hover, .dl:hover { border-color: var(--sea-2); }
+button:disabled { opacity: .4; cursor: default; }
+.go { background: var(--go); border-color: var(--go); color: #04170f; }
+.go:hover { filter: brightness(1.1); }
+
+.barbox { flex: 1 1 100%; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.barbox .bar { height: 100%; width: 0; background: var(--gold); transition: width .2s; }
+
+/* ====================================================== THE CHAPTER RAIL */
+
+.rail {
+  max-width: 1360px; margin: 0 auto 14px; display: grid;
+  grid-template-columns: repeat(4, 1fr); gap: 10px;
+}
+.rail button {
+  display: flex; align-items: center; gap: 10px; text-align: left;
+  padding: 11px 14px; border-radius: 12px;
+}
+.rail button b {
+  width: 28px; height: 28px; border-radius: 50%; flex: none;
+  background: var(--line); color: var(--fg);
+  display: grid; place-items: center; font-size: 14px;
+}
+.rail button span { font-size: 14px; color: var(--muted); font-weight: 600; }
+.rail button.on { border-color: var(--gold); background: #231d0d; }
+.rail button.on b { background: var(--gold); color: #1a1403; }
+.rail button.on span { color: var(--fg); }
+.rail button.done b { background: var(--go); color: #04170f; }
+.rail button.done b::after { content: "\2713"; }
+.rail button.done b { font-size: 0; }
+.rail button.done b::after { font-size: 15px; }
+.rail button:disabled { opacity: .45; }
+
+/* ============================================================== LAYOUT */
+
+main {
+  max-width: 1360px; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(320px, .95fr);
+  gap: 16px; align-items: start;
+}
+.panel {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 16px; padding: 14px;
+}
+@media (max-width: 1000px) {
+  main { grid-template-columns: 1fr; }
+  .rail { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* =============================================================== STAGE */
+
+.stagetop { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; min-height: 30px; }
+.tell { margin: 0; flex: 1; font-size: 15px; color: var(--gold); font-weight: 600; }
+.tally {
+  font-weight: 700; font-size: 15px; padding: 5px 12px; border-radius: 999px;
+  background: #0b2c46; color: var(--fg); border: 1px solid var(--line); white-space: nowrap;
+}
+.tally.full { background: #0d2b22; color: #6ee7a8; border-color: var(--go); }
+body[data-ch="2"] .tally { display: inline-block; }
+
+.stage { position: relative; border-radius: 12px; overflow: hidden; background: var(--deep); }
+.scene { display: block; width: 100%; height: auto; }
+
+/* the "a fish!" / "nothing" labels that pop over the water */
+.pop {
+  position: absolute; transform: translate(-50%, -120%);
+  background: #06121d; border: 1px solid var(--line); color: var(--fg);
+  padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  pointer-events: none; animation: popup 1.2s ease-out forwards;
+}
+@keyframes popup { 0% { opacity: 0; transform: translate(-50%,-90%); } 18% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-190%); } }
+
+/* ======================================================= SCENE: SHARED */
+
+.bub { fill: #bfe4ff; opacity: .16; animation: rise 8s linear infinite; }
+@keyframes rise {
+  0%   { transform: translateY(0)    translateX(0);   opacity: 0; }
+  12%  { opacity: .22; }
+  100% { transform: translateY(-780px) translateX(22px); opacity: 0; }
+}
+.rivet { fill: #6f8aa3; }
+
+/* ===================================================== SCENE: CAPTAIN */
+
+.rib { fill: none; stroke: #13344c; stroke-width: 14; stroke-linecap: round; }
+.portglass { fill: #0d4f74; }
+.portring  { fill: none; stroke: #55728c; stroke-width: 12; }
+.portfish  { fill: #6fd2c4; opacity: .85; animation: swimby 11s linear infinite; }
+@keyframes swimby { 0% { transform: translate(-70px, 24px); } 100% { transform: translate(70px, -18px); } }
+
+/* the hook it hangs from is now the group's own origin - see scenes.js */
+.lamp-sway { transform-origin: 0 0; animation: sway 6s ease-in-out infinite; }
+@keyframes sway { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+.lampwire  { stroke: #4a6276; stroke-width: 3; }
+.lampshade { fill: #5d4426; stroke: #8a6a3e; stroke-width: 2; }
+.lampbulb  { fill: #ffe2a0; filter: drop-shadow(0 0 14px #ffd98a); }
+
+.table    { fill: #3a2a18; }
+.tableleg { fill: #2c2012; }
+
+.captain { opacity: .62; animation: breathe 7s ease-in-out infinite; }
+@keyframes breathe { 0%,100% { opacity: .55; } 50% { opacity: .72; } }
+.coat  { fill: #1f3f5c; }
+.face  { fill: #d8b79a; }
+.beard { fill: #e9eef3; }
+.eye   { fill: #16293a; }
+.cap   { fill: #152a3d; }
+.peak  { fill: #0d1c29; }
+.badge { fill: var(--gold); }
+
+.bookcover { fill: #5a3a22; }
+.page   { fill: #e8dcc2; }
+.page.flutter { transform-origin: -8px 26px; animation: flutter 5s ease-in-out infinite; }
+@keyframes flutter { 0%,100% { transform: rotateY(0) skewY(0deg); } 50% { transform: skewY(-6deg) translateY(-4px); } }
+.writing { stroke: #9c8564; stroke-width: 2; }
+
+.halo { fill: var(--gold); opacity: .12; animation: halo 2.6s ease-in-out infinite; }
+@keyframes halo { 0%,100% { opacity: .08; transform: scale(.9); } 50% { opacity: .2; transform: scale(1.1); } }
+.mbbody { fill: #16332a; stroke: #2f6b52; stroke-width: 3; }
+.mbled  { fill: #ff3b30; opacity: .25; }
+.mbbtn  { fill: #d8d8d8; }
+
+/* ======================================================= SCENE: OCEAN */
+
+.waterfill { fill: url(#water); }
+.sunshaft  { fill: #cfeeff; opacity: .05; animation: shaft 9s ease-in-out infinite; }
+@keyframes shaft { 0%,100% { opacity: .035; } 50% { opacity: .09; } }
+.sand    { fill: var(--sand); }
+.sandtop { fill: #decBA0; }
+
+.swimfish { transition: none; }
+.fishbody { fill: #ffb347; }
+.fishtail { fill: #ff8c42; }
+.fisheye  { fill: #221403; }
+.swimfish.caught { animation: netted .5s ease-in forwards; transform-box: fill-box; transform-origin: center; }
+@keyframes netted { 100% { opacity: 0; } }
+
+/* ======================================================== SCENE: SHIP */
+
+.moon { fill: #e8f2ff; opacity: .18; }
+.hull   { fill: #b4452f; }
+.cabin  { fill: #e8eef4; }
+.window { fill: #ffd98a; }
+.mast   { fill: #8a9aa8; }
+.flag   { fill: var(--bad); }
+.dish   { fill: #cfd8e0; }
+.beacon { fill: #fff3c4; animation: beacon 2.2s ease-in-out infinite; }
+@keyframes beacon { 0%,100% { opacity: .35; } 50% { opacity: 1; filter: drop-shadow(0 0 12px #ffe9a0); } }
+
+/* A beep you can see. Three rings on the same 3.3s cycle, staggered,
+   so one is always leaving the mast. */
+.ring {
+  fill: none; stroke: var(--gold); stroke-width: 3;
+  transform-box: fill-box; transform-origin: center;
+  animation: ping 3.3s linear infinite;
+}
+@keyframes ping {
+  0%   { transform: scale(.3); opacity: .9; }
+  100% { transform: scale(14);  opacity: 0; }
+}
+
+.ship-rock { transform-box: fill-box; transform-origin: center bottom; animation: rock 6.5s ease-in-out infinite; }
+@keyframes rock { 0%,100% { transform: rotate(-2.2deg) translateY(0); } 50% { transform: rotate(2.2deg) translateY(-6px); } }
+
+.wave { fill: none; stroke: #9fd4f0; stroke-width: 4; opacity: .5; animation: roll 9s linear infinite; }
+.wave.w2 { stroke: #5fa6cc; opacity: .35; }
+@keyframes roll { 0% { transform: translateX(0); } 100% { transform: translateX(200px); } }
+
+.sub     { fill: #27455c; }
+
+/* The diver in chapter 3, rocking in the water while they wait for the
+   ship to call again. */
+.listener { animation: adrift 6s ease-in-out infinite;
+            transform-box: fill-box; transform-origin: center; }
+@keyframes adrift { 0%,100% { transform: translateY(-7px) rotate(-2deg); }
+                    50%     { transform: translateY(7px)  rotate(2deg); } }
+.subport { fill: #ffd98a; opacity: .7; }
+
+/* ======================================================= SCENE: HATCH */
+
+.bulkhead  { fill: #16242f; }
+.plateline { stroke: #1e3240; stroke-width: 2; }
+.doorplate { fill: #2b4256; }
+.doorinner { fill: #22384a; }
+.wheelring { fill: none; stroke: var(--steel); stroke-width: 18; }
+.wheelhub  { fill: var(--steel); }
+.spoke     { fill: var(--steel); }
+.wheel     { transform-box: fill-box; transform-origin: center; transition: transform 1.4s ease-in-out; }
+.hatchdoor.unlocked .wheelring,
+.hatchdoor.unlocked .spoke,
+.hatchdoor.unlocked .wheelhub { stroke: var(--gold); fill: var(--gold); }
+/* THE WAY OUT. The wheel spins a turn and a bit, the doorway behind it
+   fills with daylight, and the wheel itself goes dark against it -
+   which is the whole trick. The first version lit the wheel gold on the
+   same pale yellow and the hatch became one featureless lemon with a
+   mission behind it. A silhouette reads as an opening; a glow on a glow
+   reads as nothing. */
+body.escaped .wheel { transform: rotate(420deg); }
+body.escaped .doorinner {
+  fill: #fff3cd;
+  filter: drop-shadow(0 0 60px #ffd98a);
+  animation: daylight 1.6s ease-out;
+}
+body.escaped .wheelring,
+body.escaped .spoke,
+body.escaped .wheelhub { fill: #1d2e3c; stroke: #1d2e3c; }
+body.escaped .doorplate { fill: #35506a; }
+@keyframes daylight { 0% { fill: #22384a; } 100% { fill: #fff3cd; } }
+
+.gaugeface { fill: #0e1c26; }
+.gaugering { fill: none; stroke: var(--steel); stroke-width: 7; }
+.tick      { stroke: #7e95a8; stroke-width: 3; }
+.needle    { stroke: var(--bad); stroke-width: 4; transform-box: fill-box; transform-origin: bottom; animation: twitch 4s ease-in-out infinite; }
+@keyframes twitch { 0%,100% { transform: rotate(-32deg); } 45% { transform: rotate(26deg); } 55% { transform: rotate(18deg); } }
+.gaugehub  { fill: #7e95a8; }
+
+.panelbox  { fill: #22384a; }
+.panelface { fill: #0a1620; }
+.cell      { cursor: pointer; }
+.cellbox   { fill: #12222e; stroke: #24404f; stroke-width: 2; }
+.cell:hover .cellbox { stroke: var(--gold); }
+.celllamp  { fill: #2a3a46; transition: fill .15s; }
+.cell.lit .celllamp { fill: #ff3b30; filter: drop-shadow(0 0 10px #ff3b30); }
+.cellname  { fill: #51708a; font: 600 11px var(--f); }
+
+/* =============================================================== LAMPS */
+
+.lamps { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0 8px; }
+.lamp {
+  font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+  background: #0a1a28; border: 1px solid var(--line); color: var(--muted);
+  transition: background .08s, color .08s, border-color .08s;
+}
+.lamp.hit { background: var(--gold); color: #1a1403; border-color: var(--gold); }
+.says {
+  font: 12px/1.5 ui-monospace, Menlo, monospace; color: var(--muted);
+  background: #081521; border: 1px solid var(--line); border-radius: 8px;
+  padding: 7px 10px; min-height: 32px; word-break: break-word;
+}
+
+/* =============================================================== STORY */
+
+.side { display: grid; gap: 16px; }
+.story {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 16px; padding: 16px;
+}
+.story h2 { margin: 0 0 10px; font-size: 19px; color: var(--gold); }
+.story p { margin: 0 0 10px; }
+.story-text { font-size: 15px; }
+.story ol { margin: 0 0 10px; padding-left: 22px; }
+.story li { margin-bottom: 5px; }
+.starter { font-size: 14px; color: var(--muted); }
+.hint { font-size: 13px; color: var(--muted); font-style: italic; }
+.hint.good { color: var(--go); font-style: normal; font-weight: 700; }
+.warn {
+  font-size: 13px; background: #2e1f12; border: 1px solid #6b4a21;
+  color: #ffd9a8; border-radius: 8px; padding: 8px 10px;
+}
+.nocode {
+  font-size: 13px; background: #0b2433; border: 1px solid var(--line);
+  color: var(--muted); border-radius: 8px; padding: 8px 10px;
+}
+.pairs {
+  font: 700 15px/1.9 ui-monospace, Menlo, monospace;
+  background: #081521; border: 1px solid var(--line);
+  border-radius: 8px; padding: 10px; color: var(--gold);
+}
+
+.counters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.counter {
+  flex: 1 1 auto; background: #081521; border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 11px; font-size: 13px; color: var(--muted);
+}
+.counter b { font-weight: 700; }
+#btally.match { color: var(--go); }
+.agree {
+  font-size: 13px; font-weight: 700; border-radius: 8px; padding: 8px 11px;
+  background: #0b2433; border: 1px solid var(--line); color: var(--muted);
+}
+.agree.yes { background: #0d2b22; border-color: var(--go); color: #6ee7a8; }
+.agree.no  { background: #2e1620; border-color: #6b2a35; color: #ffb3b3; }
+
+.nextbtn { width: 100%; margin-top: 4px; }
+
+/* ====================================================== THE MICRO:BIT */
+
+.wide { width: 100%; }
+
+
+/* =============================================================== HATCH */
+
+.hatchwrap {
+  max-width: 1360px; margin: 16px auto 0; text-align: center;
+}
+.hatchwrap h2 { margin: 0 0 6px; color: var(--gold); }
+.wheelbtn {
+  font-size: 19px; padding: 15px 34px; border-radius: 14px;
+  background: var(--gold); border-color: var(--gold); color: #1a1403;
+}
+.verdict { font-weight: 700; margin: 12px 0 0; min-height: 24px; }
+.verdict.good { color: var(--go); font-size: 19px; }
+.verdict.bad  { color: var(--bad); }
+
+/* the banner that announces a digit */
+.flash {
+  position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(30px);
+  background: var(--go); color: #04170f; font-weight: 700;
+  padding: 13px 26px; border-radius: 999px; opacity: 0; pointer-events: none;
+  box-shadow: 0 10px 30px rgba(0,0,0,.45); z-index: 50; max-width: 90vw; text-align: center;
+}
+.flash.show { animation: flashin 3.4s ease-out forwards; }
+@keyframes flashin {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(30px); }
+  10%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+  80%  { opacity: 1; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+}
+
+/* ============================================================= TEACHER */
+
+
+/* ===================================================== LESS MOTION
+
+   One rule, and the whole page goes still: the lamp stops swinging, the
+   radio rings stop spreading, the bubbles stop rising. The mission is
+   entirely playable without any of it. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+/* ======================================================== THE EDITOR
+
+   Blocks shaped and coloured like MakeCode's, because the child builds
+   the same thing there afterwards and nothing should look new when they
+   do. An event block has a flat bottom and a rounded top like a hat; a
+   statement sits inside one and is indented, exactly as it would be in
+   the real editor. */
+
+.editor {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px;
+  background: #081521; border: 1px solid var(--line);
+  border-radius: 12px; padding: 12px; margin-bottom: 10px;
+}
+.editor h4 {
+  margin: 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted);
+}
+.palette, .work { display: flex; flex-direction: column; gap: 6px; align-content: start; }
+
+.pill {
+  position: relative; display: flex; align-items: center; gap: 6px;
+  color: #fff; font-weight: 700; font-size: 12.5px; line-height: 1.25;
+  padding: 7px 9px; border-radius: 6px; cursor: pointer;
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,.25);
+  text-shadow: 0 1px 1px rgba(0,0,0,.3);
+}
+.pill span { flex: 1; }
+.pill:hover { filter: brightness(1.12); }
+/* a hat block: round shoulders, like the real thing */
+.pill.hat { border-radius: 14px 14px 6px 6px; padding-top: 10px; }
+.pill .x {
+  all: unset; cursor: pointer; width: 17px; height: 17px; flex: none;
+  border-radius: 50%; background: rgba(0,0,0,.28); color: #fff;
+  display: grid; place-items: center; font-size: 13px; line-height: 1;
+}
+.pill .x:hover { background: rgba(0,0,0,.5); }
+
+.hatbox {
+  border: 2px dashed transparent; border-radius: 10px; padding: 3px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.hatbox.sel { border-color: var(--gold); background: rgba(255,201,77,.07); }
+.hatbox .body { display: flex; flex-direction: column; gap: 4px; padding-left: 14px; }
+.slot-empty {
+  border: 2px dashed var(--line); border-radius: 6px; padding: 7px 9px;
+  font-size: 11.5px; color: var(--muted); font-style: italic;
+}
+.work .empty { margin: 0; font-size: 12.5px; color: var(--muted); font-style: italic; }
+.ednote {
+  grid-column: 1 / -1; margin: 4px 0 0; font-size: 12px; color: var(--gold);
+  font-weight: 600; line-height: 1.45;
+}
+
+.task {
+  background: #0b2433; border: 1px solid var(--sea-2); border-radius: 8px;
+  padding: 10px 12px; font-size: 14px;
+}
+
+@media (max-width: 520px) { .editor { grid-template-columns: 1fr; } }
+
+/* ======================================================= THE BIG COUNTER
+
+   The fish caught so far, over the water. When the sea is empty this
+   number IS the second digit, which is why it is the biggest thing on
+   the screen and why nothing else ever appears in that corner. */
+.bigbox {
+  position: absolute; top: 14px; right: 16px; z-index: 3;
+  display: flex; align-items: baseline; gap: 10px;
+  background: rgba(4,18,31,.72); border: 2px solid var(--line);
+  border-radius: 14px; padding: 8px 18px 10px;
+  backdrop-filter: blur(3px);
+}
+.biglabel { font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .06em; }
+#bigcount {
+  font: 800 46px/1 var(--f); color: var(--fg); font-variant-numeric: tabular-nums;
+  min-width: 42px; text-align: center;
+}
+.bigbox:has(#bigcount.right) { border-color: var(--go); background: rgba(13,43,34,.85); }
+#bigcount.right { color: var(--go); }
+#bigcount.bumped { animation: bumpnum .42s cubic-bezier(.2,1.6,.4,1); }
+@keyframes bumpnum { 0% { transform: scale(1); } 45% { transform: scale(1.35); } 100% { transform: scale(1); } }
+body:not([data-ch="2"]) .bigbox { display: none; }
+
+/* a fish close enough to grab says so, so "press A" has a target */
+.swimfish.close .fishbody { fill: #ffe9a0; }
+.swimfish.close .fishtail { fill: #ffd166; }
+.swimfish.close { filter: drop-shadow(0 0 12px #ffd98a); }
+
+/* The ship's beacon, flashing once per call. The rings around it turn
+   all the time - that is the dish being a dish - so a call needs its own
+   kick, or a child cannot tell a beep from the idle animation. */
+.beacon.beep { animation: beep .6s ease-out; }
+@keyframes beep {
+  0%   { r: 9;  filter: brightness(1); }
+  25%  { r: 17; filter: brightness(2.6); }
+  100% { r: 9;  filter: brightness(1); }
+}
+@media (prefers-reduced-motion: reduce) { .beacon.beep { animation: none; } }
+
+/* ======================================================= SMALL SCREENS
+
+   The machine this is actually used on is a school Chromebook: 1366 by
+   768, and after the browser's own furniture about 640 real pixels of
+   height to play with. The design above was drawn on a desktop and on
+   a Chromebook it put the scene at the top, the blocks a scroll below
+   it, and the big fish counter somewhere off the bottom of the screen -
+   so a child steering a swimmer could not see the blocks they were
+   steering it with, which is the one pairing the whole chapter needs.
+
+   Nothing is hidden or dropped to fix that. The scene is capped by the
+   height of the window rather than the width of its column, and the
+   story column is given its own scrollbar, so the picture and the
+   blocks sit side by side on one screen at any height and only the
+   reading scrolls. */
+
+@media (min-width: 1001px) {
+  /* The story column scrolls inside itself. Without this it is the
+     tallest thing on the page and drags the scene off the top. */
+  main > aside {
+    max-height: calc(100vh - 176px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 10px;
+    scrollbar-width: thin;
+  }
+  main > aside::-webkit-scrollbar { width: 8px; }
+  main > aside::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+
+  /* The scene is sized by the window, not by its column, so it can
+     never push the lamps and the serial line below the fold. */
+  .scene { max-height: calc(100vh - 332px); margin: 0 auto; }
+
+  /* Capping the scene by height leaves a band either side of it on a
+     wide short screen. Letting that band be the panel's own colour
+     turns it into a margin instead of a hole. */
+  .stage { background: transparent; }
+}
+
+/* Short windows: a Chromebook, or anyone with a lot of bookmarks. */
+@media (max-height: 850px) {
+  body { padding-bottom: 12px; }
+  header { padding: 9px 0 7px; gap: 12px; }
+  h1 { font-size: 18px; flex-basis: 200px; }
+  .code .slot { width: 44px; height: 48px; border-radius: 10px; }
+  .code .slot i { font-size: 21px; }
+  #air { font-size: 20px; }
+  button, .dl { padding: 7px 11px; }
+  .rail { margin-bottom: 9px; gap: 8px; }
+  .rail button { padding: 7px 11px; gap: 8px; }
+  .rail button b { width: 23px; height: 23px; font-size: 13px; }
+  .rail button span { font-size: 13px; }
+  .panel { padding: 11px; }
+  .stagetop { margin-bottom: 7px; min-height: 26px; }
+  .editor { gap: 6px 8px; }
+  .story-text, .task, .hint { margin-bottom: 8px; }
+}
+
+/* Very short: a Chromebook with the shelf and a bookmarks bar showing. */
+@media (max-height: 700px) and (min-width: 1001px) {
+  main > aside { max-height: calc(100vh - 150px); }
+  .scene { max-height: calc(100vh - 300px); }
+  h1 { font-size: 17px; }
+  .code .slot { width: 40px; height: 44px; }
+  .code .slot i { font-size: 19px; }
+}
+
+/* ========================================================= DIGIT BOXES
+
+   One box per chapter, beside its save button. The page knows every one
+   of these numbers and will not fill any of them in: reading the answer
+   off your own work and writing it down is the step that makes the
+   number yours.
+
+   Built the size of the slots up in the code bar, and in the same
+   colours, so it is obvious where what you type is going. */
+
+.saveline { display: flex; align-items: center; gap: 10px; }
+
+.digitbox {
+  width: 54px; height: 50px; flex: none;
+  font: 700 26px/1 var(--f); text-align: center;
+  color: var(--fg); background: var(--deep);
+  border: 2px solid var(--line); border-radius: 12px;
+  caret-color: var(--gold);
+}
+.digitbox::placeholder { color: var(--steel); font-weight: 600; }
+.digitbox:focus {
+  outline: none; border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(255,201,77,.2);
+}
+/* The spinner arrows a numeric input grows are a target the size of a
+   grain of rice and change the answer when a child scrolls the page. */
+.digitbox::-webkit-outer-spin-button,
+.digitbox::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+@media (max-height: 850px) {
+  .digitbox { width: 46px; height: 42px; font-size: 22px; }
+}
+
+/* ================================================ SHOW LEDS, IN A BLOCK
+
+   The 5 by 5 grid that lives inside MakeCode's show leds block, and the
+   only input in this editor that is not a click on a block. Drawn at
+   the size of a fingertip, because clicking twenty-five of them off a
+   list of coordinates is the chapter. */
+
+.ledgrid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
+  width: 104px; margin: 7px 0 1px;
+}
+.ledgrid .led {
+  aspect-ratio: 1; padding: 0; min-width: 0;
+  border-radius: 3px; border: 1px solid rgba(0,0,0,.35);
+  background: rgba(0,0,0,.34); cursor: pointer;
+}
+.ledgrid .led:hover { border-color: rgba(255,255,255,.5); }
+.ledgrid .led.on { background: #ff3b30; box-shadow: 0 0 7px #ff3b30; }
+
+/* A block carrying a grid is taller than a pill, so it stops trying to
+   be a single line of text. */
+.pill:has(.ledgrid) { flex-direction: column; align-items: flex-start; }
+
+/* ================================================= DIALS, INSIDE BLOCKS
+
+   MakeCode's set-group block has a number in it, and plot has two.
+   These are those numbers: minus, the value, plus. Big enough for a
+   nine-year-old to hit on a trackpad, and they wrap round at both ends
+   so there is no way to get stuck against a limit. */
+
+.dial {
+  display: inline-flex; align-items: center; gap: 4px; margin-left: 8px;
+  background: rgba(0,0,0,.28); border-radius: 8px; padding: 2px 3px;
+}
+.dial b {
+  min-width: 22px; text-align: center; font-size: 15px;
+  font-variant-numeric: tabular-nums; color: #fff;
+}
+.dialbtn {
+  min-width: 0; width: 22px; height: 22px; padding: 0;
+  font: 700 15px/1 var(--f); border-radius: 6px;
+  border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.14);
+  color: #fff; display: grid; place-items: center;
+}
+.dialbtn:hover { background: rgba(255,255,255,.3); border-color: #fff; }
+/* On a palette block the numbers are just a preview - nothing to turn
+   until the block is in the program. */
+.dialhint {
+  margin-left: 8px; font-variant-numeric: tabular-nums;
+  opacity: .72; font-size: 13px;
+}
+.pill:has(.dial) { flex-wrap: wrap; }
+
+/* ================================================== THE TUNING LIGHT
+
+   One mark per call from the ship. It never says which group is right;
+   it says whether this one is, which is what a radio tells you. */
+
+.tuner {
+  display: flex; align-items: center; gap: 12px; margin: 10px 0 12px;
+  padding: 10px 14px; border-radius: 12px;
+  background: #2a1118; border: 2px solid #5d2733;
+}
+.tuner.ok { background: #0d2b22; border-color: var(--go); }
+.tunemark {
+  font: 800 26px/1 var(--f); color: #ff9d9d;
+  min-width: 56px; text-align: center; letter-spacing: -.04em;
+}
+.tuner.ok .tunemark { color: #6ee7a8; }
+.tunetext { font-size: 14px; font-weight: 600; color: var(--muted); }
+.tuner.ok .tunetext { color: #bff3d6; }
+.tuner.ding { animation: ding .5s ease-out; }
+@keyframes ding { 0% { transform: scale(1); } 35% { transform: scale(1.035); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .tuner.ding { animation: none; } }
+
+/* ===================================================== THE STEP LISTS
+
+   Three short lines under a numbered step, each one thing to do. A
+   paragraph of three instructions is a paragraph a child loses their
+   place in. */
+
+.plain-list { margin: 6px 0 10px; padding-left: 20px; }
+.plain-list li { margin: 3px 0; font-size: 14px; color: var(--fg); }
+
+
+/* ======================================================= THE END
+
+   The mission finishing used to be one green sentence under a button,
+   in a column that by then has been scrolled a long way down. A class
+   that has spent forty minutes on this should get something that
+   stops the room. */
+.finwrap {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  background: rgba(2, 10, 18, .82);
+  animation: finfade .35s ease-out;
+}
+.finwrap[hidden] { display: none; }
+@keyframes finfade { from { opacity: 0; } to { opacity: 1; } }
+
+.fincard {
+  max-width: 440px; width: 100%;
+  text-align: center;
+  padding: 26px 28px 24px;
+  border-radius: 18px;
+  border: 1px solid var(--go);
+  background: var(--panel, #10233a);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .6);
+  animation: finrise .45s cubic-bezier(.2, 1.4, .4, 1);
+}
+@keyframes finrise {
+  from { opacity: 0; transform: translateY(26px) scale(.94); }
+  to   { opacity: 1; transform: none; }
+}
+
+.finicon { font-size: 44px; margin: 0 0 4px; color: var(--gold); }
+.fincard h2 { margin: 0 0 10px; color: var(--go); font-size: 30px; }
+.finline { margin: 0 0 18px; color: var(--muted); line-height: 1.5; }
+.fincodelabel {
+  margin: 0; font-size: 12px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--muted);
+}
+.fincode {
+  margin: 4px 0 14px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 44px; font-weight: 800; letter-spacing: .18em;
+  color: var(--gold);
+}
+.fintime { margin: 0 0 18px; color: var(--muted); font-weight: 700; }
+.fintime:empty { display: none; }
+
+@media (max-height: 700px) {
+  .fincard { padding: 18px 22px 16px; }
+  .finicon { font-size: 32px; }
+  .fincard h2 { font-size: 24px; }
+  .fincode { font-size: 34px; }
+}
+
+
+/* ===== LETTING THE BOARD GO ============================= chapters 3, 4
+   An amber warning, not a red error: nothing is broken, the board is
+   simply in the wrong hands for a moment. */
+.unplug {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #8a6d2f;
+  border-left: 4px solid var(--warn, #e0a33a);
+  border-radius: 8px;
+  background: rgba(224, 163, 58, .09);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.unplug[hidden] { display: none; }
+.unplug .letgo {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  padding: 7px 14px;
+}
