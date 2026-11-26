@@ -8,6 +8,18 @@
 </head>
 <body>
 
+<!-- Projected at the start of the lesson, dismissed once everyone is
+     in. See .linkbar in style.css. -->
+<div class="linkbar" id="linkbar">
+  <p class="linkintro">Type this into Chrome on your own computer</p>
+  <p class="linkurl"><a id="gameurl"
+     href="https://durgesh93.github.io/sub-mission/"
+     >durgesh93.github.io/sub-mission</a></p>
+  <p class="linknote">Chrome or Edge only &mdash; a micro:bit cannot talk
+     to Safari or Firefox.</p>
+  <button class="plain" id="hidelink">Hide this</button>
+</div>
+
 <header>
   <h1>Escape the <span>Sunken Submarine</span></h1>
 
@@ -20,7 +32,7 @@
     <span class="slot" data-c="4"><b>4</b><i>?</i></span>
   </div>
 
-  <div class="air"><span id="air">45:00</span><button class="plain" id="start">Start the clock</button></div>
+  <div class="air"><span id="air">45:00</span><button class="plain" id="start">Start the clock</button><button class="plain" id="showlink" hidden title="Show the address again">link</button></div>
 
   <div class="plug">
     <span class="state off sstate">no micro:bit</span>

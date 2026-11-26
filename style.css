@@ -805,3 +805,50 @@ body:not([data-ch="2"]) .bigbox { display: none; }
   color: #ffd99a;
   background: rgba(224, 163, 58, .14);
 }
+
+
+/* ===== THE ADDRESS ON THE BOARD ======================================
+   Read from the back of the room, then gone. The size is clamped
+   rather than fixed: the same markup is a banner on a projector and a
+   sensible two lines on a Chromebook. */
+.linkbar {
+  margin: 0 0 14px;
+  padding: 16px 18px;
+  border: 1px solid #2f5d4a;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(44,120,93,.20), rgba(44,120,93,.07));
+  text-align: center;
+}
+.linkbar[hidden] { display: none; }
+.linkintro {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.linkurl { margin: 0 0 8px; }
+.linkurl a {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(22px, 4.4vw, 46px);
+  font-weight: 700;
+  letter-spacing: .01em;
+  color: #7df0b4;
+  text-decoration: none;
+  word-break: break-all;
+}
+.linkurl a:hover { text-decoration: underline; }
+.linknote {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#showlink { margin-left: 8px; font-size: 12px; padding: 4px 10px; }
+#showlink[hidden] { display: none; }
+
+@media (max-height: 700px) {
+  .linkbar { padding: 11px 14px; margin-bottom: 10px; }
+  .linkurl a { font-size: clamp(20px, 3.6vw, 34px); }
+  .linknote { margin-bottom: 7px; }
+}

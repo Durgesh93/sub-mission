@@ -884,6 +884,30 @@ $$(".letgo").forEach(b => b.addEventListener("click", async () => {
    nothing has told us yet. */
 showUnplug();
 
+/* ------------------------------------------------- THE ADDRESS BANNER.
+   Up while the class is still arriving, down the moment the lesson
+   starts. The small "link" button next to the clock brings it back,
+   because somebody always walks in late. */
+(function () {
+  const bar = $("#linkbar"), show = $("#showlink"), hide = $("#hidelink");
+  if (!bar) return;
+
+  /* ALWAYS THE PUBLISHED ADDRESS, never the one in this browser's bar.
+     The teacher runs this from a folder on their own machine, where
+     the bar says localhost or file:// - addresses no child can reach.
+     What the class needs is the one place everybody's Chromebook can
+     get to, so the banner is a fixed signpost, not a mirror. */
+
+  function swap(open) {
+    bar.hidden = !open;
+    if (show) show.hidden = open;
+  }
+  if (hide) hide.addEventListener("click", () => swap(false));
+  if (show) show.addEventListener("click", () => swap(true));
+  const clock = $("#start");
+  if (clock) clock.addEventListener("click", () => swap(false));
+})();
+
 /* SENDING A PROGRAM: ONE BUTTON, THE WHOLE JOB. If no board is
    connected the button connects one first - the browser only opens its
    chooser on a real click, and this is a real click - and then sends.
