@@ -825,6 +825,27 @@ function state(on) {
   });
   document.body.classList.toggle("live", on);
   showUnplug();
+
+  /* SAY WHICH BOARD THIS IS, WHERE IT CANNOT BE MISSED.
+
+     The V1 warning used to go only to the thin serial strip under the
+     picture. A V1 cannot run any of these programs - every flash is
+     refused before it starts - so the child presses the green button,
+     nothing happens, and the one sentence explaining why is in six
+     point type at the bottom of the screen. Chapter 1 is the first
+     flash anybody reaches, so that failure reads as "chapter 1 is
+     broken". It belongs in the big line. */
+  if (on && board.identity) {
+    const v = board.identity.version;
+    if (v === "V1") {
+      tell("This is a micro:bit V1, and these programs need a V2 - the one " +
+           "with a gold logo at the top and a speaker on the back. Swap the " +
+           "board over.");
+    } else if (v === "V2") {
+      tell("micro:bit V2 connected. Press the green button to send the " +
+           "program to it.");
+    }
+  }
 }
 
 function says(line) { $("#says").textContent = line; }
